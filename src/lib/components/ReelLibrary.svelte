@@ -877,7 +877,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><polyline points="8 12 11 15 16 9"/></svg>
         {selecting ? 'Done' : 'Select'}
       </button>
-      <button class="btn primary" class:on={linkOpen} onclick={() => (linkOpen ? (linkOpen = false) : openLink())} title="Download from YouTube, Instagram, TikTok, Facebook, X, Reddit… (or just press Ctrl+V)">
+      <button class="btn primary" onclick={() => openLink()} title="Download from YouTube, Instagram, TikTok, Facebook, X, Reddit… (or just press Ctrl+V)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 007.5.5l3-3a5 5 0 00-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 00-7.5-.5l-3 3a5 5 0 007 7l1.7-1.7"/></svg>
         Add from link
       </button>
@@ -1505,7 +1505,7 @@
   .btn.ghost.on { background: oklch(var(--n1000) / 0.18); }
   .btn.play { background: var(--color-text); }
   .btn.primary { background: var(--color-accent); color: var(--color-on-accent); }
-  .btn.primary:hover, .btn.primary.on { background: var(--color-accent-hover); }
+  .btn.primary:hover { background: var(--color-accent-hover); }
   .seg.kinds button { width: auto; padding: 0 12px; font-size: 0.8125rem; font-weight: 700; }
   .dur.photo { display: grid; place-items: center; padding: 3px 5px; }
   .dur.photo :global(svg) { width: 14px; height: 14px; }
