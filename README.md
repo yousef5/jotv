@@ -19,7 +19,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-blue" alt="Platform">
-  <img src="https://img.shields.io/badge/version-0.3.1-green" alt="Version">
+  <img src="https://img.shields.io/badge/version-0.3.2-green" alt="Version">
   <img src="https://img.shields.io/badge/license-MIT-orange" alt="License">
   <img src="https://img.shields.io/badge/tauri-v2-purple" alt="Tauri v2">
 </p>
