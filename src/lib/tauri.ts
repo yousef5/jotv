@@ -519,6 +519,11 @@ export interface SocialDownloadProgress {
   filename: string | null;
 }
 
+/** The link on the system clipboard, if what was copied is one link */
+export function clipboardLink(): Promise<string | null> {
+  return invoke<string | null>('clipboard_link');
+}
+
 export function checkYtdlp(): Promise<string> {
   return invoke<string>('check_ytdlp');
 }

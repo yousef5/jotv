@@ -27,7 +27,7 @@
   import LinkAdd from '$lib/components/LinkAdd.svelte';
   import {
     reels, reelCats, reelsLoaded, reelQueue, loadReels, patchReel, thumbSrc, aspect, isPortrait, isAudio,
-    childrenOf, familyIds, categoryPath, categoryColor, categoryOptions, linkDownloads, retryLink, dismissLink, fmtDuration, fmtSize, PLATFORM_COLORS, CATEGORY_COLORS,
+    childrenOf, familyIds, categoryPath, categoryColor, categoryOptions, fmtDuration, fmtSize, PLATFORM_COLORS, CATEGORY_COLORS,
   } from '$lib/stores/reels';
 
 
@@ -900,39 +900,6 @@
       <LinkAdd initialUrl={linkUrl} categoryId={view.kind === 'cat' ? view.id : null} onclose={() => (linkOpen = false)} />
     {/if}
 
-    {#if $linkDownloads.length}
-      <section class="dls" aria-label="Downloading" transition:jsSlide={{ duration: 200 }}>
-        {#each $linkDownloads as d (d.id)}
-          <div class="dl" class:failed={d.status === 'failed'} transition:jsFade={{ duration: 150 }}>
-            <span class="dl-shot">
-              {#if d.thumbnail}<img src={d.thumbnail} alt="" referrerpolicy="no-referrer" />{/if}
-              {#if d.status === 'downloading'}
-                <svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" /><circle class="fill" cx="18" cy="18" r="15" stroke-dasharray="{d.progress * 94.25} 94.25" /></svg>
-              {/if}
-            </span>
-            <span class="dl-text">
-              <b dir="auto">{d.title}</b>
-              {#if d.status === 'failed'}
-                <small class="bad" title={d.error}>Failed{d.error ? `: ${d.error}` : ''}</small>
-              {:else}
-                <small>
-                  <span style:color={PLATFORM_COLORS[d.platform]}>{d.platform}</span>
-                  · {d.progress > 0 ? `${Math.round(d.progress * 100)}%` : 'Starting…'}{d.speed ? ` · ${d.speed}` : ''}{d.eta ? ` · ${d.eta} left` : ''}
-                </small>
-                <span class="bar"><i style:width="{Math.max(2, d.progress * 100)}%"></i></span>
-              {/if}
-            </span>
-            {#if d.status === 'failed'}
-              <button class="btn ghost small" onclick={() => retryLink(d)}>Retry</button>
-              <button class="mini" onclick={() => dismissLink(d.id)} aria-label="Dismiss">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
-              </button>
-            {/if}
-          </div>
-        {/each}
-      </section>
-    {/if}
-
     {#if !$reelsLoaded}
       <div class="skeleton" aria-label="Loading">
         {#each Array(8) as _, i (i)}<span style:--a={i % 3 === 0 ? 0.5625 : 1.78}></span>{/each}
@@ -1512,29 +1479,6 @@
   .cover-row { display: flex; align-items: center; gap: 12px; margin-top: -6px; }
   .cover-row .link { font-size: 0.75rem; }
 
-  /* Downloads on their way into the library */
-  .dls { display: flex; flex-direction: column; gap: 8px; margin-bottom: 22px; }
-  .dl {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 8px 12px 8px 8px;
-    border-radius: 10px;
-    background: var(--color-surface);
-    box-shadow: inset 0 0 0 1px var(--color-border);
-  }
-  .dl.failed { box-shadow: inset 0 0 0 1px oklch(0.58 0.225 27 / 0.5); }
-  .dl-shot { position: relative; flex: none; width: 96px; height: 54px; border-radius: 6px; overflow: hidden; background: oklch(var(--n140)); }
-  .dl-shot img { width: 100%; height: 100%; object-fit: cover; opacity: 0.55; }
-  .ring { position: absolute; inset: 0; margin: auto; width: 30px; height: 30px; transform: rotate(-90deg); }
-  .ring circle { fill: none; stroke: oklch(var(--n1000) / 0.25); stroke-width: 3.5; }
-  .ring .fill { stroke: var(--color-text); stroke-linecap: round; transition: stroke-dasharray 300ms var(--ease-out); }
-  .dl-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-  .dl-text b { font-size: 0.875rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .dl-text small { font-size: 0.75rem; font-weight: 600; color: var(--color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .dl-text small.bad { color: var(--color-accent-soft); }
-  .bar { height: 3px; border-radius: 2px; background: oklch(var(--n1000) / 0.1); overflow: hidden; }
-  .bar i { display: block; height: 100%; border-radius: 2px; background: var(--color-accent); transition: width 300ms var(--ease-out); }
   .btn.danger { background: oklch(0.58 0.225 27 / 0.16); color: var(--color-accent-soft); }
   .btn.danger:hover { background: var(--color-accent); color: var(--color-on-accent); }
   .btn.small { height: 34px; padding: 0 12px; font-size: 0.8125rem; }

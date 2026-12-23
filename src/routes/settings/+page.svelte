@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import {
-    theme, externalPlayer, externalPlayerPath, downloadDir,
+    theme, externalPlayer, externalPlayerPath, downloadDir, clipboardLinks,
     loadSettings, updateSetting,
   } from '$lib/stores/settings';
   import { detectExternalPlayers, getDefaultDownloadDir, showInFolder, getSetting, setSetting, tmdbCheckKey } from '$lib/tauri';
@@ -185,6 +185,18 @@
                 Reset
               </button>
             {/if}
+          </div>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div class="setting-label">
+          <span class="label-text">Copied video links</span>
+          <span class="label-desc">Copy a video link anywhere (YouTube, TikTok, Instagram…) and JoTV offers to download it</span>
+        </div>
+        <div class="setting-control">
+          <div class="toggle-group">
+            <button class="toggle-btn" class:active={$clipboardLinks} onclick={() => updateSetting('clipboard_links', '1')}>Ask me</button>
+            <button class="toggle-btn" class:active={!$clipboardLinks} onclick={() => updateSetting('clipboard_links', '0')}>Off</button>
           </div>
         </div>
       </div>

@@ -2,7 +2,7 @@ import { writable, get } from 'svelte/store';
 import { convertFileSrc } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import {
-  reelsList, reelCategories, reelProbe, startSocialDownload, getSetting, getDefaultDownloadDir,
+  reelsList, reelCategories, reelProbe, startSocialDownload, cancelSocialDownload, getSetting, getDefaultDownloadDir,
 } from '$lib/tauri';
 import type { Reel, ReelCategory, Channel, SocialVideoInfo, SocialDownloadProgress } from '$lib/tauri';
 
@@ -222,13 +222,13 @@ export interface LinkDownload {
   progress: number;
   speed: string | null;
   eta: string | null;
-  status: 'downloading' | 'failed';
+  status: 'downloading' | 'failed' | 'done';
   error?: string;
   /** To try again */
   request: { url: string; format: string; label: string | null; categoryId: number | null; tags: string[] };
 }
 
-/** Downloads started from the library, until they land in it */
+/** Downloads from a link: running, failed, and finished ones until they're cleared */
 export const linkDownloads = writable<LinkDownload[]>([]);
 
 let listening = false;
@@ -238,10 +238,12 @@ async function listenDownloads() {
   try {
     await listen<SocialDownloadProgress>('social-download-progress', (e) => {
       const p = e.payload;
-      const mine = get(linkDownloads).some((d) => d.id === p.download_id);
+      const mine = get(linkDownloads).some((d) => d.id === p.download_id && d.status !== 'done');
       if (!mine) return;
       if (p.status === 'completed') {
-        linkDownloads.update((l) => l.filter((d) => d.id !== p.download_id));
+        linkDownloads.update((l) =>
+          l.map((d) => (d.id === p.download_id ? { ...d, status: 'done', progress: 1, speed: null, eta: null } : d)),
+        );
         loadReels().catch(() => {});
       } else if (p.status.startsWith('failed') || p.status === 'cancelled') {
         linkDownloads.update((l) =>
@@ -287,4 +289,14 @@ export function retryLink(d: LinkDownload) {
 
 export function dismissLink(id: string) {
   linkDownloads.update((l) => l.filter((x) => x.id !== id));
+}
+
+/** Stops a running download and drops it from the list */
+export function cancelLink(id: string) {
+  dismissLink(id);
+  cancelSocialDownload(id).catch(() => {});
+}
+
+export function clearFinishedLinks() {
+  linkDownloads.update((l) => l.filter((x) => x.status !== 'done'));
 }

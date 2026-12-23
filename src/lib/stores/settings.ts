@@ -9,6 +9,8 @@ export const theme = writable<string>(savedTheme());
 export const externalPlayer = writable<string>('');
 export const externalPlayerPath = writable<string>('');
 export const downloadDir = writable<string>('');
+/** Offer to download a video link as soon as it is copied (off until the saved value is read) */
+export const clipboardLinks = writable(false);
 export const settingsLoading = writable(false);
 
 export async function loadSettings() {
@@ -21,6 +23,7 @@ export async function loadSettings() {
     externalPlayer.set(map.get('external_player') ?? '');
     externalPlayerPath.set(map.get('external_player_path') ?? '');
     downloadDir.set(map.get('download_dir') ?? '');
+    clipboardLinks.set(map.get('clipboard_links') !== '0');
   } catch (e) {
     console.error('Failed to load settings:', e);
   } finally {
@@ -44,6 +47,9 @@ export async function updateSetting(key: string, value: string) {
         break;
       case 'download_dir':
         downloadDir.set(value);
+        break;
+      case 'clipboard_links':
+        clipboardLinks.set(value !== '0');
         break;
     }
   } catch (e) {

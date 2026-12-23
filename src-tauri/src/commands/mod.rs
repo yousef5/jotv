@@ -1,4 +1,5 @@
 pub mod channels;
+pub mod clipboard;
 pub mod downloads;
 pub mod embed;
 pub mod epg;

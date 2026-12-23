@@ -150,6 +150,7 @@ pub fn run() {
             commands::downloads::show_in_folder,
             commands::downloads::get_default_download_dir,
             // Social Downloads
+            commands::clipboard::clipboard_link,
             commands::social::check_ytdlp,
             commands::social::get_social_video_info,
             commands::social::start_social_download,

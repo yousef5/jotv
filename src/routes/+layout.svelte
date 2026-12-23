@@ -6,6 +6,8 @@
   import VideoSurface from '$lib/components/VideoSurface.svelte';
   import SearchPalette from '$lib/components/SearchPalette.svelte';
   import FavoriteSaved from '$lib/components/FavoriteSaved.svelte';
+  import ClipboardLink from '$lib/components/ClipboardLink.svelte';
+  import DownloadTray from '$lib/components/DownloadTray.svelte';
   import { setupDownloadListeners } from '$lib/stores/downloads';
   import { syncOnLaunch } from '$lib/stores/sync';
   import { theme, loadSettings } from '$lib/stores/settings';
@@ -63,6 +65,8 @@
 <VideoSurface />
 <SearchPalette />
 <FavoriteSaved />
+<ClipboardLink />
+<DownloadTray />
 
 <main class:has-sidebar={!isPlayerRoute} class:cinema-mode={isPlayerRoute} class:dark-zone={isPlayerRoute}>
   {@render children()}
