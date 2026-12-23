@@ -89,9 +89,53 @@ fn connect_ipc(path: &str) -> std::io::Result<std::os::unix::net::UnixStream> {
 }
 
 /// Windows: MPV's `--input-ipc-server` is a named pipe, opened like a file.
+///
+/// MPV serves one client per pipe instance and only makes the next instance a
+/// moment after a client connects, so a second command sent right behind the
+/// first finds the pipe "busy". Status polling sends a dozen in a row: without
+/// the short wait some would fail and a playing channel would look offline.
 #[cfg(windows)]
 fn connect_ipc(path: &str) -> std::io::Result<std::fs::File> {
-    std::fs::OpenOptions::new().read(true).write(true).open(path)
+    const ERROR_PIPE_BUSY: i32 = 231;
+    let mut tries = 0;
+    loop {
+        match std::fs::OpenOptions::new().read(true).write(true).open(path) {
+            Err(e) if e.raw_os_error() == Some(ERROR_PIPE_BUSY) && tries < 40 => {
+                tries += 1;
+                std::thread::sleep(std::time::Duration::from_millis(5));
+            }
+            result => return result,
+        }
+    }
+}
+
+/// How MPV draws the picture.
+///
+/// Linux: OpenGL, and never wait for the compositor to show each frame: Hyprland
+/// (and other Wayland compositors) don't show a window on a hidden workspace, so
+/// a vsync'd swap blocks and the stream stalls behind live while you're in
+/// another app.
+#[cfg(not(windows))]
+const GPU_ARGS: &[&str] = &["--vo=gpu", "--gpu-api=opengl", "--opengl-swapinterval=0"];
+
+/// Windows: MPV's own choice, Direct3D 11, which every Windows has. OpenGL there
+/// comes with the graphics card maker's driver; a fresh Windows (or a remote
+/// desktop, or a virtual machine) lacks it and MPV would start with no picture.
+#[cfg(windows)]
+const GPU_ARGS: &[&str] = &["--vo=gpu", "--gpu-api=auto"];
+
+/// Windows has no terminal to read MPV's errors from: keep its log of the last
+/// playback next to the app's data, to see why a stream or the picture failed.
+#[cfg(windows)]
+fn log_arg(app: &AppHandle) -> Option<String> {
+    let dir = app.path().app_local_data_dir().ok()?;
+    std::fs::create_dir_all(&dir).ok()?;
+    Some(format!("--log-file={}", dir.join("mpv.log").to_string_lossy()))
+}
+
+#[cfg(not(windows))]
+fn log_arg(_: &AppHandle) -> Option<String> {
+    None
 }
 
 fn send_mpv_command(socket_path: &str, command: &[&str]) -> Result<String, String> {
@@ -461,13 +505,6 @@ pub async fn mpv_play(
             // Use default audio-based video sync — display-resample +
             // interpolation can stutter on variable-frame-rate IPTV.
             "--hwdec=auto-safe",
-            "--vo=gpu",
-            "--gpu-api=opengl",
-            // Don't wait for the compositor to show each frame: Hyprland (and
-            // other Wayland compositors) never show a window on a hidden
-            // workspace, so a vsync'd swap blocks and the stream stalls behind
-            // live while you're in another app
-            "--opengl-swapinterval=0",
             "--framedrop=decoder",
             "--vd-lavc-threads=0",
 
@@ -485,6 +522,8 @@ pub async fn mpv_play(
             "--msg-level=all=error",              // only show real errors
             "--osd-level=0",
         ])
+        .args(GPU_ARGS)
+        .args(log_arg(&app))
         .args(&window_args)
         .spawn()
         .map_err(|e| format!("Failed to start MPV: {}", e))?;

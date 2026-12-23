@@ -75,6 +75,14 @@ pub async fn detect_external_players() -> Result<Vec<ExternalPlayer>, String> {
                 }
             }
         }
+        // The MPV that ships inside JoTV (see tools.rs), when none is installed
+        let bundled = crate::tools::program("mpv");
+        if bundled.is_file() && !players.iter().any(|p| p.name == "MPV") {
+            players.push(ExternalPlayer {
+                name: "MPV".to_string(),
+                path: bundled.to_string_lossy().into_owned(),
+            });
+        }
     }
 
     #[cfg(target_os = "macos")]
